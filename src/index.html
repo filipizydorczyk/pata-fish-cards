@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pata fiszki PJM</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      .dashboard-container {
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        width: 100%;
+        max-width: 500px;
+      }
+
+      .flashcard {
+        background-color: #e0f7fa;
+        border: 1px solid #b2ebf2;
+        border-radius: 8px;
+        padding: 40px 20px;
+        margin-bottom: 30px;
+        min-height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2em;
+        font-weight: bold;
+        color: #00796b;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease;
+      }
+
+      .flashcard:hover {
+        transform: translateY(-5px);
+      }
+
+      .buttons-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        justify-content: center;
+      }
+
+      .action-button {
+        background-color: #4caf50; /* Green */
+        color: white;
+        padding: 15px 25px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1.1em;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        flex: 1; /* Allow buttons to grow */
+        min-width: 120px; /* Minimum width for buttons */
+      }
+
+      .action-button:hover {
+        transform: translateY(-2px);
+      }
+
+      .action-button:active {
+        transform: translateY(0);
+      }
+
+      .action-button.umpiem {
+        background-color: #4caf50; /* Green */
+      }
+
+      .action-button.umpiem:hover {
+        background-color: #45a049;
+      }
+
+      .action-button.prawie-umpiem {
+        background-color: #ffc107; /* Amber */
+        color: #333;
+      }
+
+      .action-button.prawie-umpiem:hover {
+        background-color: #ffb300;
+      }
+
+      .action-button.nie-umpiem {
+        background-color: #f44336; /* Red */
+      }
+
+      .action-button.nie-umpiem:hover {
+        background-color: #da190b;
+      }
+
+      @media (max-width: 480px) {
+        .flashcard {
+          font-size: 1.5em;
+          min-height: 120px;
+        }
+        .action-button {
+          padding: 12px 20px;
+          font-size: 1em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <h1>Pata fiszki PJM</h1>
+      <div class="flashcard" id="flashcard-word">Click "Next Word" to start</div>
+      <div class="buttons-container">
+        <button id="ready-word-button" class="action-button umpiem">Umiem</button>
+        <button id="progress-word-button" class="action-button prawie-umpiem">Prawie umiem</button>
+        <button id="new-word-button" class="action-button nie-umpiem">Nie umiem</button>
+        <button id="next-word-button" class="action-button">Następne słowo</button>
+      </div>
+
+      <a href="./words.html" style="text-decoration: underline; color: #333; margin-top: 25px; display: block">Pokaż podsumowanie</a>
+    </div>
+
+    <script type="module" src="./words.js"></script>
+    <script type="module" src="./state.js"></script>
+    <script type="module">
+      import { useState } from "./state.js";
+
+      const { getWordsWithState, getWordsArrayNoWeights, setWordState } = useState();
+      const words = getWordsArrayNoWeights();
+
+      let currentWord = "";
+
+      function getRandomWord(wordObject) {
+        const availableWords = Object.entries(wordObject).filter(([_, state]) => state < 1);
+
+        let totalWeight = 0;
+        const cumulativeWeights = availableWords.map(([word, state]) => {
+          const adjustedstate = state > 0 ? state : 0.1;
+          totalWeight += adjustedstate;
+          return { word, cumulative: totalWeight };
+        });
+
+        const randomNum = Math.random() * totalWeight;
+
+        for (const { word, cumulative } of cumulativeWeights) {
+          if (randomNum < cumulative) {
+            return word;
+          }
+        }
+      }
+
+      function displayRandomWord() {
+        const flashcardElement = document.getElementById("flashcard-word");
+        const word = getRandomWord(getWordsWithState() || {});
+
+        currentWord = word;
+        flashcardElement.textContent = currentWord;
+      }
+
+      function handleAnswer(score) {
+        if (!currentWord || typeof score !== "number") {
+          return;
+        }
+
+        setWordState(currentWord, score);
+        displayRandomWord();
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        displayRandomWord();
+      });
+
+      document.getElementById("next-word-button").addEventListener("click", displayRandomWord);
+      document.getElementById("ready-word-button").addEventListener("click", () => handleAnswer(1));
+      document.getElementById("progress-word-button").addEventListener("click", () => handleAnswer(0.5));
+      document.getElementById("new-word-button").addEventListener("click", () => handleAnswer(0));
+    </script>
+  </body>
+</html>
