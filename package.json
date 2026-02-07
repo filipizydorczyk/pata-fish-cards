@@ -20,6 +20,7 @@
       "src/**/*"
     ],
     "win": {
+      "extends": null,
       "target": [
         {
           "target": "nsis",
