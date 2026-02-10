@@ -117,6 +117,13 @@
   <body>
     <div class="dashboard-container">
       <h1>Pata fiszki PJM</h1>
+
+      <div style="display: flex; flex-direction: row; gap: 8px; margin-bottom: 16px">
+        <span id="filter-state-all" style="cursor: pointer; text-decoration: underline">Wszystkie</span>
+        <span id="filter-state-basic" style="cursor: pointer">Podstawowy</span>
+        <span id="filter-state-advance" style="cursor: pointer">Zaawansowany</span>
+      </div>
+
       <div class="flashcard" id="flashcard-word">Click "Next Word" to start</div>
       <div class="buttons-container">
         <button id="ready-word-button" class="action-button umpiem">Umiem</button>
@@ -133,10 +140,10 @@
     <script type="module">
       import { useState } from "./state.js";
 
-      const { getWordsWithState, getWordsArrayNoWeights, setWordState } = useState();
-      const words = getWordsArrayNoWeights();
+      const { getWordsWithState, setWordState } = useState();
 
       let currentWord = "";
+      let filterState = undefined;
 
       function getRandomWord(wordObject) {
         const availableWords = Object.entries(wordObject).filter(([_, state]) => state < 1);
@@ -159,7 +166,7 @@
 
       function displayRandomWord() {
         const flashcardElement = document.getElementById("flashcard-word");
-        const word = getRandomWord(getWordsWithState() || {});
+        const word = getRandomWord(getWordsWithState(filterState) || {});
 
         currentWord = word;
         flashcardElement.textContent = currentWord;
@@ -178,10 +185,38 @@
         displayRandomWord();
       });
 
+      function setFilterState(state) {
+        if (state === "all") {
+          document.getElementById("filter-state-all").style.textDecoration = "underline";
+          document.getElementById("filter-state-basic").style.textDecoration = "none";
+          document.getElementById("filter-state-advance").style.textDecoration = "none";
+
+          filterState = undefined;
+        }
+        if (state === "basic") {
+          document.getElementById("filter-state-all").style.textDecoration = "none";
+          document.getElementById("filter-state-basic").style.textDecoration = "underline";
+          document.getElementById("filter-state-advance").style.textDecoration = "none";
+
+          filterState = "basic";
+        }
+        if (state === "advance") {
+          document.getElementById("filter-state-all").style.textDecoration = "none";
+          document.getElementById("filter-state-basic").style.textDecoration = "none";
+          document.getElementById("filter-state-advance").style.textDecoration = "underline";
+
+          filterState = "advance";
+        }
+      }
+
       document.getElementById("next-word-button").addEventListener("click", displayRandomWord);
       document.getElementById("ready-word-button").addEventListener("click", () => handleAnswer(1));
       document.getElementById("progress-word-button").addEventListener("click", () => handleAnswer(0.5));
       document.getElementById("new-word-button").addEventListener("click", () => handleAnswer(0));
+
+      document.getElementById("filter-state-all").addEventListener("click", () => setFilterState("all"));
+      document.getElementById("filter-state-basic").addEventListener("click", () => setFilterState("basic"));
+      document.getElementById("filter-state-advance").addEventListener("click", () => setFilterState("advance"));
     </script>
   </body>
 </html>

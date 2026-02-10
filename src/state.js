@@ -11,15 +11,45 @@ export const useState = () => {
 
     return data;
   };
-  const getWordsWithState = () => {
-    const storedData = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "{}");
-    const defaultObject = Object.fromEntries(getWordsArrayNoWeights().map((aWord) => [aWord, 0]));
+  const getWordsWithState = (filterState) => {
+    const storedData = Object.fromEntries(
+      Object.entries(JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "{}")).filter((key, val) => {
+        if (filterState === "basic") {
+          return PJM_ELEMENTARY.includes(key);
+        }
+
+        if (filterState === "advance") {
+          return PJM_ADVANCE.includes(key);
+        }
+
+        return true;
+      })
+    );
+    const defaultObject = Object.fromEntries(
+      getWordsArrayNoWeights()
+        .filter((aWord) => {
+          if (filterState === "basic") {
+            return PJM_ELEMENTARY.includes(aWord);
+          }
+
+          if (filterState === "advance") {
+            return PJM_ADVANCE.includes(aWord);
+          }
+
+          return true;
+        })
+        .map((aWord) => [aWord, 0])
+    );
 
     return { ...defaultObject, ...storedData };
   };
   const getWordsArrayNoWeights = () => {
     return [...PJM_ELEMENTARY, ...PJM_ADVANCE];
   };
+  const resetState = () => {
+    const defaultObject = Object.fromEntries(getWordsArrayNoWeights().map((aWord) => [aWord, 0]));
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultObject));
+  };
 
-  return { setWordState, getWordsWithState, getWordsArrayNoWeights };
+  return { setWordState, getWordsWithState, getWordsArrayNoWeights, resetState };
 };
