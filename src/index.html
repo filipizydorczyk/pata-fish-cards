@@ -145,17 +145,19 @@
       let currentWord = "";
       let filterState = undefined;
 
+      const xd = new Set();
+
       function getRandomWord(wordObject) {
         const availableWords = Object.entries(wordObject).filter(([_, state]) => state < 1);
 
         let totalWeight = 0;
         const cumulativeWeights = availableWords.map(([word, state]) => {
-          const adjustedstate = state > 0 ? state : 0.1;
+          const adjustedstate = state > 0 ? state * 10 : 1;
           totalWeight += adjustedstate;
           return { word, cumulative: totalWeight };
         });
 
-        const randomNum = Math.random() * totalWeight;
+        const randomNum = Math.floor(Math.random() * totalWeight);
 
         for (const { word, cumulative } of cumulativeWeights) {
           if (randomNum < cumulative) {
